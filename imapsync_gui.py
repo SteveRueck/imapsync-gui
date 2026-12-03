@@ -1,6 +1,6 @@
 """
 IMAPSync GUI – Grafische Windows-Oberfläche für imapsync
-Version 0.3.0
+Version 0.4.0
 
 Copyright (C) 2026  Steve Rückwardt <info@lex-blog.de>
 https://lex-blog.de
@@ -26,41 +26,35 @@ from urllib.request import urlopen
 from urllib.error import URLError
 
 # ═══════════════════════════════════════════════════════════════
-#  FARBEN
+#  OPTIK (helle LXB-Optik, eigenstaendiges Modul lxb_optik.py)
 # ═══════════════════════════════════════════════════════════════
-BG_MAIN   = "#1e1e2e"
-BG_CARD   = "#2a2a3e"
-BG_INPUT  = "#313145"
-FG_TEXT   = "#cdd6f4"
-FG_LABEL  = "#a6adc8"
-ACCENT    = "#89b4fa"
-ACCENT_DK = "#6c9bd9"
-SUCCESS   = "#a6e3a1"
-WARNING   = "#f9e2af"
-DANGER    = "#f38ba8"
-BORDER    = "#45475a"
-RADIUS    = 12
-TAB_R     = 9
+import lxb_optik
+from lxb_optik import (BG_MAIN, BG_CARD, BG_INPUT, FG_TEXT, FG_LABEL, ACCENT, ACCENT_DK,
+                       ACCENT_HELL, SUCCESS, WARNING, DANGER, BORDER,
+                       Karte as Card, Reiter, Kopfzeile, Fusszeile)
 
-# ═══════════════════════════════════════════════════════════════
-#  ÜBERSETZUNGEN
-# ═══════════════════════════════════════════════════════════════
+APP_NAME    = "IMAPSync GUI"
+APP_VERSION = "0.4.0"
+# Tool-Icon (Base64-PNG, 40 und 64 px): Kopfzeile bzw. Fenster/Taskleiste
+ICON40_B64 = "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"
+ICON64_B64 = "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"
+
 LANGS = {"Deutsch": "de", "English": "en", "Español": "es",
          "Français": "fr", "Italiano": "it"}
 
 T = {
 "de": {
     "app_title":"IMAPSync GUI","subtitle":"Windows-Oberfläche für imapsync",
-    "tab_config":"⚙️  Konfiguration","tab_folders":"📁  Ordner",
-    "tab_options":"🔧  Optionen","tab_profiles":"💾  Profile",
-    "tab_run":"▶  Ausführung","tab_settings":"🌐  Einstellungen",
+    "tab_config":"Konfiguration","tab_folders":"Ordner",
+    "tab_options":"Optionen","tab_profiles":"Profile",
+    "tab_run":"Ausführung","tab_settings":"Einstellungen",
     "exe_section":"IMAPSync Executable","browse":"Durchsuchen…",
-    "src":"📤  Quellserver","dst":"📥  Zielserver",
+    "src":"Quellserver","dst":"Zielserver",
     "hostname":"Hostname / IP:","port":"Port:","username":"Benutzername:",
     "password":"Passwort:","ssl":"SSL","tls":"STARTTLS",
-    "dry_run":"🧪  Testlauf (--dry) – nichts wird tatsächlich kopiert",
+    "dry_run":"Testlauf (--dry) – nichts wird tatsächlich kopiert",
     "folder_title":"Ordner-Filter (Include / Exclude)",
-    "fetch_btn":"📋  Ordner vom Quellserver abrufen",
+    "fetch_btn":"Ordner vom Quellserver abrufen",
     "mode_inc":"Nur diese Ordner synchronisieren (--include)",
     "mode_exc":"Diese Ordner ausschließen (--exclude)",
     "sel_all":"Alle auswählen","desel_all":"Alle abwählen",
@@ -70,15 +64,15 @@ T = {
     "sync_behavior":"Sync-Verhalten","more_opts":"Weitere Optionen",
     "extra_args":"Zusätzliche Argumente (Freitext)",
     "extra_hint":"z.B.  --maxage 30  --regexflag 's/\\\\Seen//'",
-    "profiles_title":"Gespeicherte Profile","save_p":"💾  Speichern",
-    "load_p":"📂  Laden","del_p":"🗑  Löschen",
+    "profiles_title":"Gespeicherte Profile","save_p":"Speichern",
+    "load_p":"Laden","del_p":"Löschen",
     "p_name":"Profilname:","p_save_btn":"Speichern",
     "col_src":"Quellserver","col_dst":"Zielserver","col_usr":"Benutzer",
     "no_profile":"Bitte ein Profil auswählen.",
     "confirm_del":"Profil wirklich löschen?",
-    "gen_bat":"🔍  Befehl generieren & .bat erstellen",
-    "run_bat":"▶  .bat ausführen","copy_clip":"📋  Kopieren",
-    "clear_log":"🗑  Log leeren","stop":"⏹  Stopp",
+    "gen_bat":"Befehl generieren & .bat erstellen",
+    "run_bat":".bat ausführen","copy_clip":"Kopieren",
+    "clear_log":"Log leeren","stop":"Stopp",
     "cmd_prev":"Generierter Befehl","log_title":"Log-Ausgabe",
     "st_ready":"Bereit.","st_run":"Läuft…","st_done":"Abgeschlossen ✓",
     "st_stop":"Gestoppt","st_err":"Fehler",
@@ -108,7 +102,8 @@ T = {
     "o_nosyncacls":"ACLs nicht synchronisieren",
     "o_expunge1":"Gelöschte auf Quelle bereinigen",
     "o_expunge2":"Gelöschte auf Ziel bereinigen",
-    "tab_about":"(i)  Über",
+    "tab_about":"Über",
+    "expand_all":"Alle ausklappen","collapse_all":"Alle einklappen",
     "about_title":"Über dieses Tool",
     "about_author":"Entwickler",
     "about_contact":"Kontakt",
@@ -123,16 +118,16 @@ T = {
 },
 "en": {
     "app_title":"IMAPSync GUI","subtitle":"Windows interface for imapsync",
-    "tab_config":"⚙️  Configuration","tab_folders":"📁  Folders",
-    "tab_options":"🔧  Options","tab_profiles":"💾  Profiles",
-    "tab_run":"▶  Execution","tab_settings":"🌐  Settings",
+    "tab_config":"Configuration","tab_folders":"Folders",
+    "tab_options":"Options","tab_profiles":"Profiles",
+    "tab_run":"Execution","tab_settings":"Settings",
     "exe_section":"IMAPSync Executable","browse":"Browse…",
-    "src":"📤  Source Server","dst":"📥  Destination Server",
+    "src":"Source Server","dst":"Destination Server",
     "hostname":"Hostname / IP:","port":"Port:","username":"Username:",
     "password":"Password:","ssl":"SSL","tls":"STARTTLS",
-    "dry_run":"🧪  Dry Run (--dry) – nothing is actually copied",
+    "dry_run":"Dry Run (--dry) – nothing is actually copied",
     "folder_title":"Folder Filter (Include / Exclude)",
-    "fetch_btn":"📋  Fetch folders from source server",
+    "fetch_btn":"Fetch folders from source server",
     "mode_inc":"Sync only these folders (--include)",
     "mode_exc":"Exclude these folders (--exclude)",
     "sel_all":"Select all","desel_all":"Deselect all",
@@ -142,15 +137,15 @@ T = {
     "sync_behavior":"Sync Behavior","more_opts":"More Options",
     "extra_args":"Additional Arguments (free text)",
     "extra_hint":"e.g.  --maxage 30  --regexflag 's/\\\\Seen//'",
-    "profiles_title":"Saved Profiles","save_p":"💾  Save",
-    "load_p":"📂  Load","del_p":"🗑  Delete",
+    "profiles_title":"Saved Profiles","save_p":"Save",
+    "load_p":"Load","del_p":"Delete",
     "p_name":"Profile name:","p_save_btn":"Save",
     "col_src":"Source Server","col_dst":"Destination Server","col_usr":"User",
     "no_profile":"Please select a profile.",
     "confirm_del":"Really delete this profile?",
-    "gen_bat":"🔍  Generate command & create .bat",
-    "run_bat":"▶  Run .bat","copy_clip":"📋  Copy",
-    "clear_log":"🗑  Clear Log","stop":"⏹  Stop",
+    "gen_bat":"Generate command & create .bat",
+    "run_bat":"Run .bat","copy_clip":"Copy",
+    "clear_log":"Clear Log","stop":"Stop",
     "cmd_prev":"Generated Command","log_title":"Log Output",
     "st_ready":"Ready.","st_run":"Running…","st_done":"Completed ✓",
     "st_stop":"Stopped","st_err":"Error",
@@ -180,7 +175,8 @@ T = {
     "o_nosyncacls":"Don't sync ACLs",
     "o_expunge1":"Expunge deleted on source",
     "o_expunge2":"Expunge deleted on destination",
-    "tab_about":"(i)  About",
+    "tab_about":"About",
+    "expand_all":"Expand all","collapse_all":"Collapse all",
     "about_title":"About this Tool",
     "about_author":"Developer",
     "about_contact":"Contact",
@@ -195,16 +191,16 @@ T = {
 },
 "es": {
     "app_title":"IMAPSync GUI","subtitle":"Interfaz Windows para imapsync",
-    "tab_config":"⚙️  Configuración","tab_folders":"📁  Carpetas",
-    "tab_options":"🔧  Opciones","tab_profiles":"💾  Perfiles",
-    "tab_run":"▶  Ejecución","tab_settings":"🌐  Ajustes",
+    "tab_config":"Configuración","tab_folders":"Carpetas",
+    "tab_options":"Opciones","tab_profiles":"Perfiles",
+    "tab_run":"Ejecución","tab_settings":"Ajustes",
     "exe_section":"Ejecutable IMAPSync","browse":"Examinar…",
-    "src":"📤  Servidor origen","dst":"📥  Servidor destino",
+    "src":"Servidor origen","dst":"Servidor destino",
     "hostname":"Nombre de host / IP:","port":"Puerto:","username":"Usuario:",
     "password":"Contraseña:","ssl":"SSL","tls":"STARTTLS",
-    "dry_run":"🧪  Simulación (--dry) – no se copia nada realmente",
+    "dry_run":"Simulación (--dry) – no se copia nada realmente",
     "folder_title":"Filtro de carpetas (Incluir / Excluir)",
-    "fetch_btn":"📋  Obtener carpetas del servidor origen",
+    "fetch_btn":"Obtener carpetas del servidor origen",
     "mode_inc":"Sincronizar solo estas carpetas (--include)",
     "mode_exc":"Excluir estas carpetas (--exclude)",
     "sel_all":"Seleccionar todo","desel_all":"Deseleccionar todo",
@@ -213,13 +209,13 @@ T = {
     "folder_hint":"Sin carpetas seleccionadas = se sincronizan todas.",
     "sync_behavior":"Comportamiento de sincronización","more_opts":"Más opciones",
     "extra_args":"Argumentos adicionales (texto libre)","extra_hint":"p.ej.  --maxage 30",
-    "profiles_title":"Perfiles guardados","save_p":"💾  Guardar",
-    "load_p":"📂  Cargar","del_p":"🗑  Eliminar",
+    "profiles_title":"Perfiles guardados","save_p":"Guardar",
+    "load_p":"Cargar","del_p":"Eliminar",
     "p_name":"Nombre del perfil:","p_save_btn":"Guardar",
     "col_src":"Servidor origen","col_dst":"Servidor destino","col_usr":"Usuario",
     "no_profile":"Seleccione un perfil.","confirm_del":"¿Eliminar este perfil?",
-    "gen_bat":"🔍  Generar comando & crear .bat","run_bat":"▶  Ejecutar .bat",
-    "copy_clip":"📋  Copiar","clear_log":"🗑  Limpiar log","stop":"⏹  Detener",
+    "gen_bat":"Generar comando & crear .bat","run_bat":"Ejecutar .bat",
+    "copy_clip":"Copiar","clear_log":"Limpiar log","stop":"Detener",
     "cmd_prev":"Comando generado","log_title":"Salida del log",
     "st_ready":"Listo.","st_run":"Ejecutando…","st_done":"Completado ✓",
     "st_stop":"Detenido","st_err":"Error","st_saved":"BAT guardado",
@@ -244,7 +240,8 @@ T = {
     "o_norelck":"Sin comprobación de actualizaciones","o_noauthmd5":"Desactivar auth MD5",
     "o_notls":"Deshabilitar TLS completamente","o_nosyncacls":"No sincronizar ACLs",
     "o_expunge1":"Limpiar eliminados en origen","o_expunge2":"Limpiar eliminados en destino",
-    "tab_about":"(i)  Acerca de",
+    "tab_about":"Acerca de",
+    "expand_all":"Expandir todo","collapse_all":"Contraer todo",
     "about_title":"Acerca de esta herramienta",
     "about_author":"Desarrollador",
     "about_contact":"Contacto",
@@ -259,16 +256,16 @@ T = {
 },
 "fr": {
     "app_title":"IMAPSync GUI","subtitle":"Interface Windows pour imapsync",
-    "tab_config":"⚙️  Configuration","tab_folders":"📁  Dossiers",
-    "tab_options":"🔧  Options","tab_profiles":"💾  Profils",
-    "tab_run":"▶  Exécution","tab_settings":"🌐  Paramètres",
+    "tab_config":"Configuration","tab_folders":"Dossiers",
+    "tab_options":"Options","tab_profiles":"Profils",
+    "tab_run":"Exécution","tab_settings":"Paramètres",
     "exe_section":"Exécutable IMAPSync","browse":"Parcourir…",
-    "src":"📤  Serveur source","dst":"📥  Serveur destination",
+    "src":"Serveur source","dst":"Serveur destination",
     "hostname":"Nom d'hôte / IP :","port":"Port :","username":"Nom d'utilisateur :",
     "password":"Mot de passe :","ssl":"SSL","tls":"STARTTLS",
-    "dry_run":"🧪  Simulation (--dry) – rien n'est réellement copié",
+    "dry_run":"Simulation (--dry) – rien n'est réellement copié",
     "folder_title":"Filtre de dossiers (Inclure / Exclure)",
-    "fetch_btn":"📋  Récupérer les dossiers du serveur source",
+    "fetch_btn":"Récupérer les dossiers du serveur source",
     "mode_inc":"Synchroniser uniquement ces dossiers (--include)",
     "mode_exc":"Exclure ces dossiers (--exclude)",
     "sel_all":"Tout sélectionner","desel_all":"Tout désélectionner",
@@ -277,14 +274,14 @@ T = {
     "folder_hint":"Aucun dossier sélectionné = tous les dossiers seront synchronisés.",
     "sync_behavior":"Comportement de synchronisation","more_opts":"Plus d'options",
     "extra_args":"Arguments supplémentaires (texte libre)","extra_hint":"ex.  --maxage 30",
-    "profiles_title":"Profils enregistrés","save_p":"💾  Enregistrer",
-    "load_p":"📂  Charger","del_p":"🗑  Supprimer",
+    "profiles_title":"Profils enregistrés","save_p":"Enregistrer",
+    "load_p":"Charger","del_p":"Supprimer",
     "p_name":"Nom du profil :","p_save_btn":"Enregistrer",
     "col_src":"Serveur source","col_dst":"Serveur destination","col_usr":"Utilisateur",
     "no_profile":"Veuillez sélectionner un profil.",
     "confirm_del":"Vraiment supprimer ce profil ?",
-    "gen_bat":"🔍  Générer la commande & créer .bat","run_bat":"▶  Exécuter .bat",
-    "copy_clip":"📋  Copier","clear_log":"🗑  Vider le log","stop":"⏹  Arrêter",
+    "gen_bat":"Générer la commande & créer .bat","run_bat":"Exécuter .bat",
+    "copy_clip":"Copier","clear_log":"Vider le log","stop":"Arrêter",
     "cmd_prev":"Commande générée","log_title":"Sortie du journal",
     "st_ready":"Prêt.","st_run":"En cours…","st_done":"Terminé ✓",
     "st_stop":"Arrêté","st_err":"Erreur","st_saved":"BAT enregistré",
@@ -309,7 +306,8 @@ T = {
     "o_norelck":"Pas de vérification des mises à jour","o_noauthmd5":"Désactiver l'auth MD5",
     "o_notls":"Désactiver TLS complètement","o_nosyncacls":"Ne pas synchroniser les ACL",
     "o_expunge1":"Purger les supprimés sur source","o_expunge2":"Purger les supprimés sur destination",
-    "tab_about":"(i)  À propos",
+    "tab_about":"À propos",
+    "expand_all":"Tout développer","collapse_all":"Tout réduire",
     "about_title":"À propos de cet outil",
     "about_author":"Développeur",
     "about_contact":"Contact",
@@ -324,16 +322,16 @@ T = {
 },
 "it": {
     "app_title":"IMAPSync GUI","subtitle":"Interfaccia Windows per imapsync",
-    "tab_config":"⚙️  Configurazione","tab_folders":"📁  Cartelle",
-    "tab_options":"🔧  Opzioni","tab_profiles":"💾  Profili",
-    "tab_run":"▶  Esecuzione","tab_settings":"🌐  Impostazioni",
+    "tab_config":"Configurazione","tab_folders":"Cartelle",
+    "tab_options":"Opzioni","tab_profiles":"Profili",
+    "tab_run":"Esecuzione","tab_settings":"Impostazioni",
     "exe_section":"Eseguibile IMAPSync","browse":"Sfoglia…",
-    "src":"📤  Server sorgente","dst":"📥  Server destinazione",
+    "src":"Server sorgente","dst":"Server destinazione",
     "hostname":"Nome host / IP:","port":"Porta:","username":"Nome utente:",
     "password":"Password:","ssl":"SSL","tls":"STARTTLS",
-    "dry_run":"🧪  Simulazione (--dry) – niente viene copiato davvero",
+    "dry_run":"Simulazione (--dry) – niente viene copiato davvero",
     "folder_title":"Filtro cartelle (Includi / Escludi)",
-    "fetch_btn":"📋  Recupera cartelle dal server sorgente",
+    "fetch_btn":"Recupera cartelle dal server sorgente",
     "mode_inc":"Sincronizza solo queste cartelle (--include)",
     "mode_exc":"Escludi queste cartelle (--exclude)",
     "sel_all":"Seleziona tutto","desel_all":"Deseleziona tutto",
@@ -342,13 +340,13 @@ T = {
     "folder_hint":"Nessuna cartella selezionata = tutte le cartelle verranno sincronizzate.",
     "sync_behavior":"Comportamento di sincronizzazione","more_opts":"Altre opzioni",
     "extra_args":"Argomenti aggiuntivi (testo libero)","extra_hint":"es.  --maxage 30",
-    "profiles_title":"Profili salvati","save_p":"💾  Salva",
-    "load_p":"📂  Carica","del_p":"🗑  Elimina",
+    "profiles_title":"Profili salvati","save_p":"Salva",
+    "load_p":"Carica","del_p":"Elimina",
     "p_name":"Nome profilo:","p_save_btn":"Salva",
     "col_src":"Server sorgente","col_dst":"Server destinazione","col_usr":"Utente",
     "no_profile":"Selezionare un profilo.","confirm_del":"Eliminare davvero questo profilo?",
-    "gen_bat":"🔍  Genera comando & crea .bat","run_bat":"▶  Esegui .bat",
-    "copy_clip":"📋  Copia","clear_log":"🗑  Pulisci log","stop":"⏹  Stop",
+    "gen_bat":"Genera comando & crea .bat","run_bat":"Esegui .bat",
+    "copy_clip":"Copia","clear_log":"Pulisci log","stop":"Stop",
     "cmd_prev":"Comando generato","log_title":"Output del log",
     "st_ready":"Pronto.","st_run":"In esecuzione…","st_done":"Completato ✓",
     "st_stop":"Fermato","st_err":"Errore","st_saved":"BAT salvato",
@@ -373,7 +371,8 @@ T = {
     "o_norelck":"Nessun controllo aggiornamenti","o_noauthmd5":"Disabilita auth MD5",
     "o_notls":"Disabilita TLS completamente","o_nosyncacls":"Non sincronizzare gli ACL",
     "o_expunge1":"Pulisci eliminati su sorgente","o_expunge2":"Pulisci eliminati su destinazione",
-    "tab_about":"(i)  Informazioni",
+    "tab_about":"Informazioni",
+    "expand_all":"Espandi tutto","collapse_all":"Comprimi tutto",
     "about_title":"Informazioni su questo strumento",
     "about_author":"Sviluppatore",
     "about_contact":"Contatto",
@@ -389,236 +388,18 @@ T = {
 }
 
 
-# ═══════════════════════════════════════════════════════════════
-#  GERUNDETER CARD-RAHMEN (Canvas-basiert)
-# ═══════════════════════════════════════════════════════════════
-class Card(tk.Canvas):
-    """Gerundeter Rahmen. Widgets in card.inner platzieren."""
-    def __init__(self, master, radius=RADIUS, bg=BG_CARD, outline=BORDER, **kw):
-        kw.setdefault("highlightthickness", 0)
-        kw.setdefault("bd", 0)
-        parent_bg = BG_MAIN
-        try:
-            parent_bg = master.cget("bg")
-        except Exception:
-            pass
-        super().__init__(master, bg=parent_bg, **kw)
-        self._r       = radius
-        self._fill    = bg
-        self._outline = outline
-        self.inner = tk.Frame(self, bg=bg)
-        self._win  = self.create_window(0, 0, anchor="nw", window=self.inner)
-        self.bind("<Configure>", self._redraw)
 
-    def _redraw(self, e=None):
-        w, h = self.winfo_width(), self.winfo_height()
-        if w < 4 or h < 4:
-            return
-        self.delete("shape")
-        r = min(self._r, w // 2, h // 2)
-        pts = [
-            r, 0,   w-r, 0,
-            w, 0,   w,   r,
-            w, h-r, w,   h,
-            w-r, h, r,   h,
-            0, h,   0,   h-r,
-            0, r,   0,   0,
-            r, 0,
-        ]
-        self.create_polygon(pts, smooth=True,
-                            fill=self._fill, outline=self._outline,
-                            width=1, tags="shape")
-        self.tag_lower("shape")
-        self.itemconfig(self._win, width=w, height=h)
-
-
-# ═══════════════════════════════════════════════════════════════
-#  CUSTOM NOTEBOOK MIT GERUNDETEN TABS (Canvas-basiert)
-# ═══════════════════════════════════════════════════════════════
-class RoundedNotebook(tk.Frame):
-    """
-    Moderne Tab-Leiste: Pill-förmige Chips, kein smooth-Artefakt,
-    aktiver Tab mit Accent-Unterstrich und hellem Hintergrund.
-    """
-    TAB_H   = 36          # Chip-Höhe
-    TAB_PAD = 6           # Abstand zwischen Chips
-    V_PAD   = 8           # vertikaler Abstand oben/unten in der Bar
-    BAR_H   = TAB_H + V_PAD * 2
-
-    def __init__(self, master, **kw):
-        super().__init__(master, bg=BG_MAIN, **kw)
-        self._bar = tk.Canvas(self, bg=BG_MAIN,
-                              height=self.BAR_H,
-                              highlightthickness=0, bd=0)
-        self._bar.pack(fill="x", padx=12, pady=(10, 0))
-        self._sep = tk.Frame(self, bg=BORDER, height=1)
-        self._sep.pack(fill="x", padx=12)
-        self._area = tk.Frame(self, bg=BG_MAIN)
-        self._area.pack(fill="both", expand=True, padx=12, pady=10)
-        self._tabs: list[dict] = []
-        self._active = -1
-        self._bar.bind("<Configure>", lambda e: self._redraw_bar())
-        self._bar.bind("<Button-1>", self._on_click)
-        self._bar.bind("<Motion>",   self._on_hover)
-        self._hover = -1
-
-    # ── Öffentliche API ──────────────────────────────────────
-    def add(self, frame: tk.Frame, text: str = ""):
-        idx = len(self._tabs)
-        self._tabs.append({"text": text, "frame": frame, "x1": 0, "x2": 0})
-        if idx == 0:
-            self.select(0)
-        else:
-            frame.pack_forget()
-        self._redraw_bar()
-
-    def select(self, idx: int):
-        if 0 <= self._active < len(self._tabs):
-            self._tabs[self._active]["frame"].pack_forget()
-        self._active = idx
-        self._tabs[idx]["frame"].pack(in_=self._area,
-                                      fill="both", expand=True)
-        self._redraw_bar()
-
-    def update_labels(self, texts: list):
-        for i, t in enumerate(texts):
-            if i < len(self._tabs):
-                self._tabs[i]["text"] = t
-        self._redraw_bar()
-
-    def force_redraw(self):
-        """Erzwingt Layout-Update und zeichnet danach neu – für den ersten Render."""
-        self.update_idletasks()
-        self._bar.update_idletasks()
-        self._redraw_bar()
-
-    # ── Koordinaten live berechnen ───────────────────────────
-    def _get_tab_coords(self, W):
-        """Gibt Liste von (x1, x2) für jeden Tab zurück – immer frisch berechnet."""
-        n   = len(self._tabs)
-        pad = self.TAB_PAD
-        tab_w = (W - pad * (n + 1)) // n
-        coords = []
-        for i in range(n):
-            x1 = pad + i * (tab_w + pad)
-            x2 = (W - pad) if i == n - 1 else (x1 + tab_w)
-            coords.append((x1, x2))
-        return coords
-
-    # ── Zeichnen ─────────────────────────────────────────────
-    def _redraw_bar(self):
-        self._bar.delete("all")
-        W = self._bar.winfo_width()
-        if W < 10 or not self._tabs:
-            return
-
-        n   = len(self._tabs)
-        H   = self.TAB_H
-        vp  = self.V_PAD
-        r   = 8
-        ul  = 3
-        coords = self._get_tab_coords(W)
-
-        for i, tab in enumerate(self._tabs):
-            x1, x2 = coords[i]
-            # Für Klick-Detection cachen
-            tab["x1"], tab["x2"] = x1, x2
-            y1, y2 = vp, vp + H
-
-            active  = (i == self._active)
-            hovered = (i == self._hover) and not active
-
-            bg = "#2e2e48" if active else ("#252538" if hovered else BG_CARD)
-
-            self._draw_pill(x1, y1, x2, y2, r, bg,
-                            BORDER if not active else "#3d3d5c",
-                            tag=f"t{i}")
-
-            if active:
-                self._bar.create_rectangle(
-                    x1 + r, y2 - ul, x2 - r, y2,
-                    fill=ACCENT, outline="", tags=f"t{i}")
-
-            fg     = ACCENT if active else (FG_TEXT if hovered else FG_LABEL)
-            weight = "bold" if active else "normal"
-            self._bar.create_text(
-                (x1 + x2) // 2, (y1 + y2) // 2,
-                text=tab["text"], fill=fg,
-                font=("Segoe UI", 9, weight),
-                tags=f"t{i}")
-
-    def _draw_pill(self, x1, y1, x2, y2, r, fill, outline, tag):
-        """Pill-Form: gefüllte Fläche + optionaler 1px-Rahmen."""
-        c = self._bar
-        # ── Füllfläche aus Rechtecken + Kreisbögen ──────────
-        c.create_rectangle(x1+r, y1,   x2-r, y2,   fill=fill, outline="", tags=tag)
-        c.create_rectangle(x1,   y1+r, x2,   y2-r, fill=fill, outline="", tags=tag)
-        c.create_arc(x1,     y1,     x1+2*r, y1+2*r, start=90,  extent=90,
-                     fill=fill, outline="", style="pieslice", tags=tag)
-        c.create_arc(x2-2*r, y1,     x2,     y1+2*r, start=0,   extent=90,
-                     fill=fill, outline="", style="pieslice", tags=tag)
-        c.create_arc(x1,     y2-2*r, x1+2*r, y2,     start=180, extent=90,
-                     fill=fill, outline="", style="pieslice", tags=tag)
-        c.create_arc(x2-2*r, y2-2*r, x2,     y2,     start=270, extent=90,
-                     fill=fill, outline="", style="pieslice", tags=tag)
-
-        if not outline:
-            return
-
-        # ── Rahmen: 4 Kanten + 4 Ecken als separate Bögen ──
-        # Oben
-        c.create_line(x1+r, y1, x2-r, y1, fill=outline, width=1, tags=tag)
-        # Unten
-        c.create_line(x1+r, y2, x2-r, y2, fill=outline, width=1, tags=tag)
-        # Links
-        c.create_line(x1, y1+r, x1, y2-r, fill=outline, width=1, tags=tag)
-        # Rechts
-        c.create_line(x2, y1+r, x2, y2-r, fill=outline, width=1, tags=tag)
-        # Ecken als Bögen (nur Kontur, kein fill)
-        c.create_arc(x1,     y1,     x1+2*r, y1+2*r, start=90,  extent=90,
-                     outline=outline, style="arc", width=1, tags=tag)
-        c.create_arc(x2-2*r, y1,     x2,     y1+2*r, start=0,   extent=90,
-                     outline=outline, style="arc", width=1, tags=tag)
-        c.create_arc(x1,     y2-2*r, x1+2*r, y2,     start=180, extent=90,
-                     outline=outline, style="arc", width=1, tags=tag)
-        c.create_arc(x2-2*r, y2-2*r, x2,     y2,     start=270, extent=90,
-                     outline=outline, style="arc", width=1, tags=tag)
-
-    # ── Interaktion ──────────────────────────────────────────
-    def _on_click(self, e):
-        W = self._bar.winfo_width()
-        if W < 10: return
-        for i, (x1, x2) in enumerate(self._get_tab_coords(W)):
-            if x1 <= e.x <= x2:
-                self.select(i)
-                return
-
-    def _on_hover(self, e):
-        W = self._bar.winfo_width()
-        hit = -1
-        if W >= 10:
-            for i, (x1, x2) in enumerate(self._get_tab_coords(W)):
-                if x1 <= e.x <= x2:
-                    hit = i
-                    break
-        if hit != self._hover:
-            self._hover = hit
-            self._bar.config(cursor="hand2" if hit >= 0 else "")
-            self._redraw_bar()
-
-
-# ═══════════════════════════════════════════════════════════════
-#  HAUPT-ANWENDUNG
-# ═══════════════════════════════════════════════════════════════
 class IMAPSyncApp(tk.Tk):
 
     def __init__(self):
         super().__init__()
+        lxb_optik.app_id_setzen("lex-blog.IMAPSyncGUI")
         self.title("IMAPSync GUI")
         self.geometry("1080x800")
         self.minsize(900, 680)
         self.configure(bg=BG_MAIN)
         self.resizable(True, True)
+        lxb_optik.fenster_icon(self, ICON64_B64)
 
         self._lang        = tk.StringVar(value="de")
         self.bat_path     = tk.StringVar(value=os.path.join(os.getcwd(), "imapsync_run.bat"))
@@ -636,8 +417,7 @@ class IMAPSyncApp(tk.Tk):
         self._build_styles()
         self._build_ui()
         self._load_profile_list()
-        # Layout abwarten, dann Tab-Leiste mit korrekter Fensterbreite zeichnen
-        self.after(10, self.nb.force_redraw)
+        self._kopf.status_setzen(self.t("st_ready"), "ok")
 
     # ── Übersetzungs-Helfer ──────────────────────────────────
     def t(self, key: str) -> str:
@@ -648,57 +428,26 @@ class IMAPSyncApp(tk.Tk):
     #  STYLES
     # ═══════════════════════════════════════════════════════════
     def _build_styles(self):
+        lxb_optik.stil_einrichten(self)
+        # Ordnerliste: Haken-Bilder statt Sonderzeichen
+        self._img_leer, self._img_voll = lxb_optik.haken_bilder(self)
         s = ttk.Style(self)
-        s.theme_use("clam")
-        s.configure(".", background=BG_MAIN, foreground=FG_TEXT,
-                    font=("Segoe UI", 10), fieldbackground=BG_INPUT,
-                    bordercolor=BORDER, troughcolor=BG_CARD,
-                    selectbackground=ACCENT, selectforeground=BG_MAIN)
-        s.configure("TFrame",  background=BG_MAIN)
-        s.configure("TLabel",  background=BG_MAIN, foreground=FG_TEXT)
-        s.configure("TEntry",  fieldbackground=BG_INPUT, foreground=FG_TEXT,
-                    insertcolor=FG_TEXT, relief="flat", padding=6)
-        s.configure("TCheckbutton", background=BG_CARD, foreground=FG_TEXT)
-        s.map("TCheckbutton", background=[("active", BG_CARD)])
-        s.configure("TRadiobutton", background=BG_CARD, foreground=FG_TEXT)
-        s.map("TRadiobutton", background=[("active", BG_CARD)])
-        s.configure("TCombobox", fieldbackground=BG_INPUT, foreground=FG_TEXT)
-        s.configure("TScrollbar", background=BORDER, troughcolor=BG_INPUT,
-                    arrowcolor=FG_LABEL, bordercolor=BG_CARD)
-        s.configure("Treeview", background=BG_INPUT, fieldbackground=BG_INPUT,
-                    foreground=FG_TEXT, rowheight=26, borderwidth=0)
-        s.map("Treeview", background=[("selected", ACCENT)],
-              foreground=[("selected", BG_MAIN)])
-        s.configure("Treeview.Heading", background=BG_CARD,
-                    foreground=ACCENT, font=("Segoe UI", 9, "bold"), relief="flat")
-        for name, bg, hov in [
-            ("Acc.TButton",  ACCENT,   ACCENT_DK),
-            ("Suc.TButton",  SUCCESS,  "#7ec87a"),
-            ("Dan.TButton",  DANGER,   "#d96070"),
-            ("Neu.TButton",  BG_INPUT, BORDER),
-        ]:
-            s.configure(name, background=bg, foreground=BG_MAIN,
-                        font=("Segoe UI", 10, "bold"), relief="flat",
-                        padding=(12, 6), borderwidth=0)
-            s.map(name, background=[("active", hov), ("pressed", hov)])
+        s.configure("Folder.Treeview", rowheight=24, font=("Segoe UI", 9))
+        s.map("Folder.Treeview", background=[("selected", BG_INPUT)],
+              foreground=[("selected", FG_TEXT)])
 
     # ═══════════════════════════════════════════════════════════
     #  HAUPT-UI
     # ═══════════════════════════════════════════════════════════
     def _build_ui(self):
-        # Titelleiste
-        hdr = tk.Frame(self, bg=BG_CARD, height=56)
-        hdr.pack(fill="x")
-        hdr.pack_propagate(False)
-        tk.Label(hdr, text="  📧  IMAPSync GUI", bg=BG_CARD, fg=ACCENT,
-                 font=("Segoe UI", 15, "bold")).pack(side="left", padx=10)
-        self._subtitle_lbl = tk.Label(hdr, text=self.t("subtitle"),
-                                       bg=BG_CARD, fg=FG_LABEL,
-                                       font=("Segoe UI", 9))
-        self._subtitle_lbl.pack(side="left")
+        # Kopfzeile, Fusszeile, Reiter
+        self._icon40 = tk.PhotoImage(data=ICON40_B64)
+        self._kopf = Kopfzeile(self, self._icon40, APP_NAME, self.t("subtitle"))
+        self._kopf.pack(fill="x")
+        Fusszeile(self).pack(side="bottom", fill="x")
 
-        self.nb = RoundedNotebook(self)
-        self.nb.pack(fill="both", expand=True, padx=4, pady=(0, 8))
+        self.nb = Reiter(self)
+        self.nb.pack(fill="both", expand=True, padx=10, pady=(10, 8))
 
         self._f_config   = tk.Frame(self.nb, bg=BG_MAIN)
         self._f_folders  = tk.Frame(self.nb, bg=BG_MAIN)
@@ -726,7 +475,7 @@ class IMAPSyncApp(tk.Tk):
 
     # ── Label-Refresh nach Sprachwechsel ─────────────────────
     def _refresh_all_labels(self):
-        self._subtitle_lbl.config(text=self.t("subtitle"))
+        self._kopf.untertitel_setzen(self.t("subtitle"))
         self.nb.update_labels([self.t(k) for k in self._tab_keys])
         # Config
         self._exe_lbl_w.config(text=f"{self.t('exe_section')}:")
@@ -744,6 +493,8 @@ class IMAPSyncApp(tk.Tk):
         self._mode_exc_rb.config(text=self.t("mode_exc"))
         self._selall_btn.config(text=self.t("sel_all"))
         self._deselall_btn.config(text=self.t("desel_all"))
+        self._expand_btn.config(text=self.t("expand_all"))
+        self._collapse_btn.config(text=self.t("collapse_all"))
         self._folder_hint_lbl.config(text=self.t("folder_hint"))
         # Optionen
         self._opt_head1.config(text=f" {self.t('sync_behavior')} ")
@@ -899,11 +650,11 @@ class IMAPSyncApp(tk.Tk):
                                          style="Neu.TButton",
                                          command=self._deselect_all_folders)
         self._deselall_btn.pack(side="left", padx=(0, 16))
-        self._expand_btn = ttk.Button(btn_row, text="⊞  Alle ausklappen",
+        self._expand_btn = ttk.Button(btn_row, text=self.t("expand_all"),
                                        style="Neu.TButton",
                                        command=self._expand_all_folders)
         self._expand_btn.pack(side="left", padx=(0, 8))
-        self._collapse_btn = ttk.Button(btn_row, text="⊟  Alle einklappen",
+        self._collapse_btn = ttk.Button(btn_row, text=self.t("collapse_all"),
                                          style="Neu.TButton",
                                          command=self._collapse_all_folders)
         self._collapse_btn.pack(side="left")
@@ -917,25 +668,13 @@ class IMAPSyncApp(tk.Tk):
         tv_frame = tk.Frame(p, bg=BG_CARD)
         tv_frame.pack(fill="both", expand=True, padx=6, pady=(0, 4))
 
-        style = ttk.Style()
-        style.configure("Folder.Treeview",
-                        background=BG_INPUT, fieldbackground=BG_INPUT,
-                        foreground=FG_TEXT, rowheight=22,
-                        borderwidth=0, font=("Segoe UI", 9))
-        style.map("Folder.Treeview",
-                  background=[("selected", BG_INPUT)],
-                  foreground=[("selected", ACCENT)])
-        style.configure("Folder.Treeview.Heading",
-                        background=BG_CARD, foreground=ACCENT,
-                        font=("Segoe UI", 9, "bold"), relief="flat")
-
         self._folder_tree = ttk.Treeview(tv_frame, style="Folder.Treeview",
                                           columns=("check",), show="tree headings",
-                                          selectmode="none")
+                                          selectmode="none", displaycolumns=())
         self._folder_tree.heading("#0",     text="Ordner")
-        self._folder_tree.heading("check",  text="✓")
+        self._folder_tree.heading("check",  text="")
         self._folder_tree.column("#0",      width=480, stretch=True)
-        self._folder_tree.column("check",   width=36,  stretch=False, anchor="center")
+        self._folder_tree.column("check",   width=1,   stretch=False)
 
         vsb = ttk.Scrollbar(tv_frame, orient="vertical",
                              command=self._folder_tree.yview)
@@ -1022,7 +761,7 @@ class IMAPSyncApp(tk.Tk):
             self._folder_tree.delete(iid)
 
         if not names:
-            self._fetch_status.set("⚠  0 Ordner gefunden")
+            self._fetch_status.set("0 Ordner gefunden")
             return
 
         # Baum aus Ordnernamen aufbauen
@@ -1041,8 +780,9 @@ class IMAPSyncApp(tk.Tk):
             grand = get_or_create_parent(parent_parts, full_parts)
             label = parent_parts[-1]
             iid   = self._folder_tree.insert(
-                grand, "end", text=f"  {label}",
-                values=("☐",), open=False, tags=("parent_virtual",))
+                grand, "end", text=f" {label}",
+                values=("☐",), open=False, tags=("parent_virtual",),
+                image=self._img_leer)
             node_map[parent_path] = iid
             var = tk.BooleanVar(value=False)
             self._folder_vars[parent_path] = var
@@ -1054,8 +794,8 @@ class IMAPSyncApp(tk.Tk):
             parent_iid = get_or_create_parent(parts, parts)
             label = parts[-1]
             iid   = self._folder_tree.insert(
-                parent_iid, "end", text=f"  {label}",
-                values=("☐",), open=False)
+                parent_iid, "end", text=f" {label}",
+                values=("☐",), open=False, image=self._img_leer)
             node_map[full_name] = iid
             var = tk.BooleanVar(value=False)
             self._folder_vars[full_name] = var
@@ -1066,7 +806,7 @@ class IMAPSyncApp(tk.Tk):
 
         top = len(self._folder_tree.get_children())
         self._fetch_status.set(
-            f"✅  {len(names)} Ordner geladen  ({top} Hauptordner)")
+            f"{len(names)} Ordner geladen  ({top} Hauptordner)")
 
     def _on_folder_click(self, event):
         """Checkbox-Toggle beim Klick auf die check-Spalte oder den Ordnernamen."""
@@ -1088,6 +828,7 @@ class IMAPSyncApp(tk.Tk):
         var.set(new_val)
         symbol = "☑" if new_val else "☐"
         self._folder_tree.set(iid, "check", symbol)
+        self._folder_tree.item(iid, image=self._img_voll if new_val else self._img_leer)
         if recursive:
             for child in self._folder_tree.get_children(iid):
                 self._toggle_folder(child, value=new_val, recursive=True)
@@ -1248,7 +989,8 @@ class IMAPSyncApp(tk.Tk):
         self.cmd_preview = tk.Text(cc.inner, height=4, bg=BG_INPUT, fg=SUCCESS,
                                     font=("Consolas", 9), relief="flat",
                                     insertbackground=FG_TEXT, wrap="word",
-                                    state="disabled")
+                                    state="disabled", highlightthickness=1,
+                                    highlightbackground=BORDER, highlightcolor=ACCENT)
         self.cmd_preview.pack(fill="x", padx=10, pady=(0, 10))
 
         br = tk.Frame(p, bg=BG_MAIN)
@@ -1293,10 +1035,11 @@ class IMAPSyncApp(tk.Tk):
         self.log = scrolledtext.ScrolledText(
             lc.inner, bg=BG_INPUT, fg=FG_TEXT,
             font=("Consolas", 9), relief="flat",
-            insertbackground=FG_TEXT, state="disabled")
+            insertbackground=FG_TEXT, state="disabled",
+            highlightthickness=1, highlightbackground=BORDER, highlightcolor=ACCENT)
         self.log.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         for tag, col in [("ok", SUCCESS), ("warn", WARNING),
-                          ("err", DANGER), ("info", ACCENT), ("sep", BORDER)]:
+                          ("err", DANGER), ("info", ACCENT), ("sep", FG_LABEL)]:
             self.log.tag_config(tag, foreground=col)
 
     # ═══════════════════════════════════════════════════════════
@@ -1557,6 +1300,7 @@ class IMAPSyncApp(tk.Tk):
         dlg = tk.Toplevel(self)
         dlg.title("")
         dlg.configure(bg=BG_CARD)
+        dlg.transient(self)
         dlg.resizable(False, False)
         dlg.grab_set()
         dlg.geometry("360x150")
@@ -1588,8 +1332,10 @@ class IMAPSyncApp(tk.Tk):
         self.after(0, _w)
 
     def _set_status(self, msg, color=FG_LABEL):
+        art = {SUCCESS: "ok", WARNING: "warnung", DANGER: "fehler"}.get(color, "ok")
         self.after(0, lambda: (self.status_var.set(msg),
-                               self._status_lbl.config(foreground=color)))
+                               self._status_lbl.config(foreground=color),
+                               self._kopf.status_setzen(msg, art)))
 
     def _clear_log(self):
         self.log.config(state="normal")
@@ -1627,7 +1373,7 @@ class IMAPSyncApp(tk.Tk):
             "name":     "Steve Rückwardt - TAS LEX-Partner.Net",
             "email":    "info@lex-blog.de",
             "blog":     "https://lex-blog.de",
-            "version":  "0.3.0",
+            "version":  "0.4.0",
             "logo_b64": "iVBORw0KGgoAAAANSUhEUgAAAQQAAACKCAYAAABMxTQWAAABfGlDQ1BJQ0MgUHJvZmlsZQAAeJx1kd8rg1EYxz8b2jBNcUG5WBpXJqYWN8qWUEtrpgw322s/1H68ve8kuVVuV5S48euCv4Bb5VopIiV3yjVxw3o976Ym2XN6zvM533Oep3OeA9ZIRsnq9QOQzRW08ITfNRedd9mesdNCI4N0xhRdHQuFgtS0jzssZrzxmLVqn/vXmpcSugIWu/CoomoF4Unh4GpBNXlbuF1Jx5aET4X7NLmg8K2pxyv8YnKqwl8ma5FwAKytwq7UL47/YiWtZYXl5bizmRXl5z7mSxyJ3OyMxG7xLnTCTODHxRTjBPBJV0Zk9uHBS7+sqJE/UM6fJi+5iswqa2gskyJNgT5RV6R6QmJS9ISMDGtm///2VU8OeSvVHX5oeDKMtx6wbUGpaBifh4ZROoK6R7jIVfPzBzD8Lnqxqrn3wbkBZ5dVLb4D55vQ8aDGtFhZqhO3JpPwegItUWi7hqaFSs9+9jm+h8i6fNUV7O5Br5x3Ln4DWmdn4K1cfSIAABqkSURBVHja7Z17eFxF3ce/M3N2N9ndZDf3tjRpIb1AEcSXXhAoLSroq6KPQCsKAmJVBEUFlFKkUC4vAopSLJVbAUXEVhEFq6jYGwItorTcGtqkV5rm2mz2vntm5v1jzt6STZpW0Kb5fZ5nadrsmXPOnJnv/G5zYMsBMReQLzU2nuiG61rN9Exbo4YBDARBHK4oAbQDWBWDfevM5uY3lgOCAcD6CZPnlIIt44z5E0pDQVN3EcRhDmdAKeOQWndHtDr/5Oa3/8TWT5x4glB8vcWYO6mUzRgTIOuAIEYCWmstS4WwklL1ppl9IofkN5Rw7k5oLRljFokBQYwYGGPMiitlewUvF9qaz8FwWkIpzQFO/UMQIxKR0lozhlMsABWKrAKCGNm+A8Cg4eeUTSAIwoiC5uQmEASRhQSBIAgSBIIgSBAIgiBBIAiCBIEgCBIEgiBIEAiCIEEgCIIEgSAIEgSCIEgQCIIgQSAIggSBIAgSBIIgSBAIgiBBIAiCBIEgCBIEgiBIEAiCIEEgCIIEgSAIEgSCIEgQCIIgQSAIggSBIAgSBIIgSBAIgiBBIAiCBIEgCIIEgSAIEgSCIEgQCIIgQSAIggSBIAgSBIIgSBAIgiBBIAjiXcSiLiCGBGPmo7X5e+bPf6etTDv/TlsECcJ/Fa1zg7nvIM8f2PkDvu/x+b//t208DsYYtFLv/sTKtC0ldDoNLSUYY4AQYC7XgZ037zp1Ou0cBzArry0p3xMhY9wYwu9JH5EgHMITte/kHMqkO5ABwhiY2w2dSvVvxrbBXK7ceZUyE8iyCs7BLAGAQdv2/q9vf9emNVQ8Dp1Og/v95lxK/ft94kwiGYtBJRIQfj9cVVUQ5eXQUkKGQkh3dUElUxB+H7jbPfBk7tuWzwdXVSVEeTkAwN7Xg3RnJ3QqDVFeBnBeeA9DFehifaU1lG1DJ5PQSkGUloKXlhYXhsHaGUj83y1RJ0F491YwFY/DO+UYNN79IwAakArMZSG66TU0X/ldcI+7cEJyDru3F1WfPgtjr7oSKp0GE3zQAccYh0wk8Nac81D5if/FmMu+BhWPA0KYwcsYdt76f+h5bhWs8nIzQUtKMOGnS+AeVQdty+xASu7ejeavf7OoVcE4hwyHccTVV6HqrE8MfG3aOda2kersRO/adWh/YjlUJAJeWgoZT6CkoR4Tlt4D5nIDjjAltm3D1suvGHwgO9dk9/TAe+wU1Jx7DspP/iA8DfXgPh+gFGQkilhTE3qe+xu6nnwKqbY2c999J3J+W1OmoPrcs1F+8gdRMq4B3OsDGCDDEcTeegtdv/s9un77FFQ8CeEthZZq8GuUEszjwcR774F7zBgjSDz/vsx37HAY6bY2hF/5J0Kr1yDe9Da41wvuckErle3z+gXzUfHRM/c/HjLja+MmNF/1XfASD6A0CcIhg1LgXi+8R08u/OdEvLjaM7M6uyorUTpp4tAXIltClJWh+5mVGPvtb6HkqCMLft+w4Fr0/v1FgDHIcBij5l2CwGkz+7XTuvQ+2KHQgBNI2zY89WOHfG1eAMHZs1B9ztlo+uKXkO7oNE153PAdd1yhfno8+1/5pISWEg3XXYtRX/4SeGlpfx0uLUWgphqBU0/B6C/Pw85bb0Pnb540q37mnjJtKTV4Wx4PAjNPRWDmqag977No/vZVSGzbDu7zAlLt93q9U46Bq65uv/1U9elPQUYi6HzyKey+84ewe3ogvN7ss/U01B/QeFDR2GHpfhweWQalsh+dTgNKQSWSgw4kbdsF38+Y+DqdLvykUtDpNGRvL5hlId3RgZbvzs9+F0pB2za8U45B3QWfR2pvG0oaj8Lor11q/OXM9wB0PfV7tP/yieJikH9tqVTxa7Pt3Mfxw7WUUOk0vMdOwfibb4JOpcC4WZl1IlHYJ/H4fs1vLSUm3ncvxlzxdWNe23bu3FJC23k/Swn3mNGYsGQxjrji65ChEJgQubaUwsSfLhmkLbvgZ//UE3H044/BXVsLHU9kff9BH308bvrIeZ6Z+y14fs45hN+PugsvwJQnV8BTPxYyFjMuykB9nunnvI9KJMx4iMUOyxjC4ZN25Lzwsz//jrF+x7BMsCz/43aDuVywKisArWAFg+j5y3PoXPEbMJcLWmszCbTGmG9+A1YwgFHzLoFVETTuBudGSLq7sfPW2yB8Pux3XRno2iwr93G5TNtCgDuxg8Ds01DS2AiVSBRtA4NMMCYEZG8vGhZ+DxUf+6iZGM69Zc8thAkCZn52XCYtJeoXzEfVWZ+EHQqBud2we3sx7vrr9tOWcy/OfahEEp76sWhcshgagB5isLJfX/V9fpZlgqFaQ6fTKJ04AZMeeiArUmAD9Hmmn/M+vKTEjIdA4LC0ECjLkLEwOEfkn/9C98o/GtM2fwVnDCqZyq6w3OfFrttuR2D2LLjrarNfc1VXY+J9S1E2fWpWDLRSYEJg9/fvQHL7DlhVlWYQDtVVcfzcvfc/iJ7VqyHKyqESCZQcdRTqr74S3Fuai+K7XBB+Xy4bcABiKqNRlE2fhrqLL8oFQ517t/ftQ9ujjyH62mvgbjcCs2ehZu652UnEnL6qv+5ahP7+AmRPD8qnT0PtxReatvKCrTIcQfvPH0PkX6+C+7wmRnHqKeYySjxIt7cj/MKLEKWlB5V10Ok09j64DDIcBnO54KqrQ/DDp8NdV2eeictlLLpjjsboeZdg9113m1hQkfHQ9funEd30WuF40BoQAql33nHuiwThsENrDQYg8upG7P7+HbAqKqGlnQtOMTMQeGkpwBi4x4Nkayt23XobGu/5sRn0jpVQ8dEzCiezEAitW4f2xx6HVRE8IDHIzxREXvknOlf8BlZ1NVQ8AVdNDUZf+hW4fd7sxJGhXqRa94K73ENbXbN6x6CSSVTPPRdMcNOeM4FTrXux+XMXILpxI1hJCaA12n/5K4TWPY/GH99lAnCO8JUcOR7BD52OvQ8tQ/XcOWBC5NoCkO7oxOYvXITw+pfBOIdKJrH3wYfReM+PUXnmGWh9aBk6Hn8CyZ274KqtyQnJULoJzmNKp7Fn8RIkW/eAezzQSsE9ahQm/GQxArNmGleNc0BrVJ97DvYuewTp7u6i46HrDyvR+YsnYFVU9BkPZkxwpz9IEA4zMn5vzWfnoOLMjxjfVWdnNSAE4m9vwduXfNkJQtlwVVSgY8WvUfmpT6LijI/kRMHJOmQnWjyBHQsXAUJkm2TFXJoBBlbGj67/3gKMvuxSMMsy56+tMdZJxmUB0LF8hRGEEs8BDVQtJazycpTPmJG9bu1YOLt/cBciGzfCM2ZMTswqONp/8TiCH5qN6rM/k1vJtUb5B09CxxPLUT5jeq4tRxjf+dHdCK/fAHddLdyjRsM1qg4qHkfPX/6KyIYNiDVtQenkSfC9/3gktm9Hur2jX9p2COoGqyIIlUyAud0AY0h3dmL7gu/huGdXmmCl8z3P+HEonTgBqTVrAcb7jYejbrsV466/rmA8aGUsns7fPoWdi26BFQi8N/UTJAj/fYTPB+HzFf2djET7mfLc48GOhYvgO/44uGvN5EReEQzjHLtuvxPRN96Eq6LCWS0BGYlAK22WNGd5Y5xBlJUVjycA8NSPhad+bFERsfftQ9vDj2LPknshystMDOEAJpBOp+GqqoKrprowphCNoveFF2AFAlCpVPZ8zMkO7PvzX1B99mfAwKBhLAr36NGwqir7taUSCYTWroOrshJ29z7Uz78GdRdfOOBlbV94I1qX3gdXZeUBT7hMwBOOdWKVlyO5axdiW7bA/4ETzLNxBM9V56SFi7hYVmUlrMrKoudwVVUdWL0ECcLwjCWYwceQXRKUBjjrH6HX2gQLOzshw2Ggrs4MtIx14HwntXev+TcnqMUsC4HZs8zqlVe1qOJxRDduGnSQ941rZKr/VCqFdE8PtFTg/CBMWK3BPB5zTXnmt4rFoOKJ/sFIR/hkb9iJQbBsLp6XeCBKS7NtZbs2FjepYKd/tG2bIF+moCsvy5G1tN49n9AUVPX25v4OgGkNUVpirEA2WJ/nxoOWCkwYd+dwhAShT3BtoFSXFQgULqyWQLqzG0d+/xaUTphQEEfI1uozhvGLbkD4pfUm+u7EHybetxSizF/QXrqtHZs+fKbx/YusVkyI/sEvB3ddHcbfdCO8kydj23fn5ybYkE0jARmNQMViEH5/dm6IQABWZQXs7m4g33QXwtRLjD0iaw3lLKkI7FAIKhaH8PuzE1AEymFVViLd1V3QPwVik//vfayYgvLjA3ym2on/eMaPz7oxmfPYoV6Ai6JuSbE+Z66cNUlZhmEXHCg+uAbKMoQ3vIzOJ38L4fUWDDzGOdJdXbnYgBCwQ2EETpuJui9enHUPCspZndp8V10tGq67Flsvv8KU5gKQ0WjOz8+sttHooFmGtkd+htC65yHK/NC2DVFaijHfuByehoasK1J7/ufQ8avl6H3xJTDGh9wn3LJg7+tBcuduuGpqjChJCe52o/qcs7F9/nVwjxltJgdj0IkEmBConnNurk1nciSaW2B3dyO5aydcNdXGlVAmzlFz3lxsu/oak8LLTDSneGlAEXMKnOyQWd2532e+O5gbkS8sSiHV1oZR876EknENuRgPY1CJOJI7d/UPXjrjoWPFrxF95V/g3tLceHCsvNjmzbkyaBKEYZE6MDXsjBmTMLPuWWLgLMO/XsXu2++EVVmVF1XOrRZWRUV2ovPSEoy/ZVGhecsYUnta4aqpMfl6biL21XPOQffKP6LrmT9AlJfDqgj2mwBWMDholiG0eg1aH10Gl78C0BrpaA98J5yA2vMbkPNRAP8HTkBozdo+ZbyFfZITBMcUtiyoWAw9q1bBP/V/sverlcLor8xDcscOtP/il9mgoigvx5F33IayaVOzgpWZGD2r10LbEj3PrYL/xBMBaawprTTqLroQyR07sfeBZdh1+51ovf8BMGGh4foFqDjzjMLJpTUYZ9DJJLjXi8qzPglwhp6//s0UiQ1iBelUCjqZAhiD8Hkx5vKvYdzC72UFO3PNkY2bkGhp6ZctyIyH7mdWov1nj8Gq7JN1ggb3eExlJmUZDnGjwDEtvVOOxfv+9EzhrkOnrHjz+Rf2swAAmFr7GTOMaPR50CoWw5avXgYZjcIOhdBw3bXwTjnGuAqOdaBtG5vP/wLGfudqVH78Y+YcjAEaGHfjQvS++BJUJIKdi24BLy1x/O48fzy76ul+1zb6a19F8IyPmFSalBA+H4IfPj03eR2fnHu9TrusXxue8eMw5emnCsWGmUm35dLL0f7Y4xg170uwggEgY/VwjiPv+D5qP/85RDZtAvd4zN6G+vpcrYVtg1kWQmvXoffFF+EaVYeOXy1H3bxL4KqoyLUFgXGLbkDN3DkIv/wPMJcLvuOPg3fKMdnrzIgO83igUml4xlZi0iMPwXfc+wAAsbc2o+mCi5Du7Cwoxc7cLfd4MOlnD0On0yZoOGpUQa1I/n3vve9B5xkVzzqNv3kRxl75LWMZOeMhkzGJvfY6Wq65lvYyDAs3AYDw++D/wAn9vYN43OTOdf9jXFVVJno8QFCPud2Qra0omzYNYy67NDs4MvGDtgeXIbzhH9iz+B4EP3Q6uNvlrEgSnnENqL/mO2j5zjVoe+RRKKecOX/SWsGgU1HX/9rKZkxHmZPKG+zeY2++5ZjA/U1ZXlIC/wnvLx5G8PsRe+MN7LjxJjTefZe5hIzYAfCd8H748o91zOqMGNj7erB94Y3ZSZnc/Q523nCTqdOAzrWlNbzHToH32CnF+9gpiEru3AWdTKHm8+fBd9z7TH9pDe8xR6P2wguw86Zbsjsm+8YMfO87tr/bldmqDYBZFtp+/gvs++OfIIJB2F3dRfvE01APT0N98b7Oq68gC+FQdA+KFfz03QrMmIk069wxWuZthdXoP5Eyx0Wi2RV83KKFZtWwbeOScI7k7new++7FcB8xBuFX/om2ZQ9j9GWXQqVSpggnlULt+Z9D19PPoPel9XDX1uR2QRaJG/S7NqX6FRsxx6fPDPLwhpcRWrsO3O/L7nOAYzlkLaUifaJiMeh0GlYwiI5fLYcVDGLcjddnd3NqpU2/ZM7v1FEw57zp9nZsufTriDe9nd3taQWD6Fi+AlZlBcbdcH12ldVaA87kLsiWOGXNKpnEtvnXoefZP0OU+eGqrCx8iYpSTkqTZUXE7EvRAFf979F5fwMYy678bQ8/ih03LMru3hywz4u8vCUj/jISoSzDoSoGmZr4oeCqrsqapOa4IXZUpRsyFkP9gvkomzY1G23PsPv2O2F3dMKqrIQoK8M79yxB1ac/BfcRYwpM2gn3/gSvf/TjJlUpCl2TTJZC+HxFr22wYuTQuufR8u2rne+ZSVZsd2FR68DtBrixdKxgEK1Lf4pYUxPqr74S/qknOjU7RWIvaRvdK1di1+0/QGLbNliB8qzI5dq6H7G3NmPs1VeibPq0AbMlWiqEVq/G7jt+gMirm0xVp9Lo+v3TqLvoC+B5acyu3z0N5jaBQKsiOKRnrxIJhDe8jL0PPYx9z/7ZZEDy3EnhvE9if+OB5cd8yEI4BMXA5UJqbxv23PvTIR2i4nEwzhF7/XW0Lr0v5+fv77hkEtzjgUoksWfJ0gIT1e7uRvcfVpoXiNg2uGVB9vai+crvIDD7NEBJUwmnFbjbDU9DPSKvbjSbkvKDWUqBlZRg37N/RrqtzdnjP/i7GmRvGJFNGxF+Yb0JdpWUQCVTkPt6sOeeJQOmKgsndhoqGsn68FZFBUJr1yH80nqUnTQDgZmnwnv0ZKeEVyLV1o7oxo0IrV2H6MbXwD1uYxn0sXi0lLAqggg9/3eE129A2YwZCJx6MrxTjjGBOttGqq0d8c1N6PnbKkRff91M8mDA9KPPi/D6DWj64jyMuuRigHG0PfIoep//O4TfD5VOo3XpfRCBYPEXligFGQ4juWs3Ym+8iXhzC7SdNtWFzktStFLgJR50P7MSyR07jYXA2aB9Ds6R2rXrwKsoh4PHvaFx8vC+I2cr81BNOMaYmbipFOT+tgP3WRus8jLIcKRfICrTZl9fVsViuQKWbLWPhvD7CguT+tyPisVMZeB+Z7L5D3e7jfnrpNnAAEgFOxwe+spQXl4woZiTv5eRSDZOwFyu3LZgKU2k3ed1XAo9aKBXaw0ZjZpgn2WBWSbOkTHTuced3StSYPJzDhmJZAu+tNN/mfPJcHjg1J/TP0wIMI/H7FQs9qo2xqCiMah0auijQVjmOg4HjxvQLsZYWqk9w18QnAc6lL3z+SvXgR6T7z8O2GaRAFexXYf7fbffAMcVt1+d17UVmRRsCNbBoNePvH0XGf+fsdzk1PqAKgoPti3GeW4fCAqLkwa9xzyXQGs1aDaADWXL/BD7bDgLwuETVDzQh3MwxxzoIFDq4HbHHuxx78GA7Sc0Ttnvf7Kt/OP0ezQp9WG4L+FgoP8vA0EQJAgEQZAgEARBgkAQBAkCQRAkCARBkCAQBEGCQBAECQJBECQIBEGQIBAEQYJAEAQJAkEQJAgEQZAgEARBgkAQBAkCQRAkCARBkCAQBEGCQBAECQJBECQIBEGQIBAEQYJAEAQJAkEQJAgEQZAgEARBgkAQBAkCQRAECQJBECQIBEGQIBAEQYJAEAQJAkEQJAgEQZAgEARBgkAQxLssCFFG/UAQBGNJDuANN2NaA4p6hCBGJMrFmNYaTVxD/9BijHFAkSgQxMhCA4oDUFozcPYjBgAvHTVpca3l+kaPkkhrrRm0AsiRGI5GHw6duJCkx3HIiwH3MMb8nKNbypunNzctZBrgDFAvHznp2xZn3wRj49yMxGA4ktYaSa3/61KuAenlXFDE+tAmpTUAvTWt2Z3Tmzff72gBoAHGAP1s3fG+an/qeK1QleaaCwZN3TYMHEDNhdZ2SjA2x8vExTElJRgT//HrADQHdIAL3qvkHyX0/RxMObYLjaVDxzRgWjHlsVjHHp1+9eNbtyYzGmA5dqbWmCNY24oo2vAi9djwZH3j5EYXYxcbjf9PjzEt3YwLFxjr1fK2ac1NC+iJDBvXQTDHxbNyzucKqQG2AuBzMId6aRixZULYmri1zN6gN3r/G8uw1tr2CWHZSnXFmf7q9K1Nv9EAW41ZYjZqyTI4RFmBFZgDKJYX77Hyv8DMyiKBFdRbw4hVR8xik7b+SW7A5P9olkib8aICwrLiSq6PSlx06vamplWYZTGssYE1Nj2d4QXFfYiDjRcoDrAyzkVUygd67MTsjBicTkIwbLGoC4iDcRG8QlhK63hE6W9Nb2m637EYOCMxIEEgRogQAJppLcuFZSWUaooreeHJ27Zs0ICA8UWpsI1cBmKEiIFigC4XlhVV8snOOE45eduWDatmzbIYIBkorUgWAjFSXATp5lwwQEeUWjC1uek2AFgOiNPXkItAgkCMqHhBmRBWUqnWJPDFGc1Nzy4HRN90FUEuA3GYxwsAyKCwrLjWq2OSf3BGc9Ozq2bNsuaSi0AWAjGSxEBLi3HhYUyEtbzr6a1N1ywCbI05gq1ZQS4CCQIxklwErxBWWulwVKlLZ7Q0Pa4BdiPAGVaQi0AuAzGCXAQ7YFlWWqlXE1qfMqOl6fFVs2Zl9rtQSpEEgRghYuBUHQorasufhXrFzJNbml5bhVnW6WvW2BQvIJeBGDk+gl3CuaW0tqNSXjW1pWkx4KQUqeqQLARiJFkGJqUoNbbFpPrw1JamxcsxR2iAzaWUIlkIxMgg+yITYVkxKZ9JqtS8U7ZvazMbkyiLQIJAjCSrQLoZFxYYi0h589TmpoXkIhAkCCPURfBxYdlKd8Qgv3JS89tPaYDfCIBcBIIEYcQIATQDVIBbVlyqF0JIXTy7pWXLKsBiAFkFBAnCCIoXKAvgXs5FRMmlLSXiW3PfbEk579EjMSBIEEaMZeBUHWqtoxGtrpje3LSMIfMiE3IRCBKEkeMiaG2bF5nIN5NgF57U3PQKvciE2B9Uh3D4uQiaASgXlhXVakWPnTjlpObNr9CLTAiyEEaaZcCYLGGMJRjjYW3Pn7b17dsBepEJQYIwQgVBlSU1a5PAedO2vr2aXmRCECMzZsABYH3jpI8919h4LABkdikSxIHw/+C6HXnqz8njAAAAAElFTkSuQmCC"
         }
         # ── Optionale about.json überschreibt einzelne Felder ──────
@@ -1675,13 +1421,13 @@ class IMAPSyncApp(tk.Tk):
                      bg=BG_CARD).pack(side="left", padx=24, pady=14)
         except Exception as ex:
             print(f"[logo] {ex}")
-            tk.Label(banner, text="📧  IMAPSync GUI",
+            tk.Label(banner, text="IMAPSync GUI",
                      bg=BG_CARD, fg=ACCENT,
                      font=("Segoe UI", 22, "bold")).pack(
                 side="left", padx=24, pady=14)
 
         self._about_ver_lbl = tk.Label(
-            banner, text=f"v {d.get('version', '0.3.0')}",
+            banner, text=f"v {d.get('version', '0.4.0')}",
             bg=BG_CARD, fg=FG_LABEL, font=("Segoe UI", 11))
         self._about_ver_lbl.pack(side="right", padx=24)
 
@@ -1713,7 +1459,7 @@ class IMAPSyncApp(tk.Tk):
         link_row = tk.Frame(lc, bg=BG_CARD)
         link_row.pack(anchor="w", padx=20, pady=(0, 20))
         self._about_based_lbl = tk.Label(
-            link_row, text=f"🔗  {self.t('about_based_on')}  ",
+            link_row, text=f"{self.t('about_based_on')}  ",
             bg=BG_CARD, fg=FG_LABEL, font=("Segoe UI", 9))
         self._about_based_lbl.pack(side="left")
         self._about_imap_lbl = tk.Label(
@@ -1728,9 +1474,6 @@ class IMAPSyncApp(tk.Tk):
         tk.Frame(lc, bg=BORDER, height=1).pack(fill="x", padx=20, pady=(0, 14))
         lic_row = tk.Frame(lc, bg=BG_CARD)
         lic_row.pack(anchor="w", padx=20, pady=(0, 20))
-        tk.Label(lic_row, text="⚖  ",
-                 bg=BG_CARD, fg=FG_LABEL,
-                 font=("Segoe UI", 9)).pack(side="left")
         lic_url = "https://www.gnu.org/licenses/gpl-3.0"
         lic_lbl = tk.Label(
             lic_row, text="GNU General Public License v3.0",
@@ -1753,7 +1496,7 @@ class IMAPSyncApp(tk.Tk):
 
         # Kontakt-Titel übersetzt
         self._about_contact_title_lbl = tk.Label(
-            rc, text=f"👤  {self.t('about_contact_title')}",
+            rc, text=self.t('about_contact_title'),
             bg=BG_CARD, fg=ACCENT,
             font=("Segoe UI", 13, "bold"), anchor="w")
         self._about_contact_title_lbl.pack(anchor="w", padx=20, pady=(20, 4))
@@ -1801,12 +1544,12 @@ class IMAPSyncApp(tk.Tk):
     def _refresh_about_labels(self):
         d = self._about_data
         self._about_title_lbl.config(text=self.t("about_title"))
-        self._about_ver_lbl.config(text=f"v {d.get('version','0.3.0')}")
+        self._about_ver_lbl.config(text=f"v {d.get('version','0.4.0')}")
         self._about_desc_lbl.config(text=self.t("about_desc"))
         self._about_based_lbl.config(
-            text=f"🔗  {self.t('about_based_on')}  ")
+            text=f"{self.t('about_based_on')}  ")
         self._about_contact_title_lbl.config(
-            text=f"👤  {self.t('about_contact_title')}")
+            text=self.t('about_contact_title'))
         for lbl, key in self._about_contact_lbls:
             lbl.config(text=self.t(key))
 

@@ -51,7 +51,7 @@ python imapsync_gui.py
 
 **Als EXE bauen:**
 ```
-build_exe_v0_3_0.bat
+build_exe_v0_4_0.bat
 ```
 Das Skript installiert PyInstaller bei Bedarf automatisch und erstellt `dist\IMAPSync_GUI.exe`.
 
@@ -60,8 +60,10 @@ Das Skript installiert PyInstaller bei Bedarf automatisch und erstellt `dist\IMA
 ```
 imapsync-gui/
 ├── imapsync_gui.py          # Hauptanwendung
+├── lxb_optik.py             # Oberfläche: Farben, Kopf-/Fusszeile, Reiter (eigenständig)
+├── imapsync_gui.ico         # Programm-Icon für die EXE
 ├── IMAPSync_GUI.spec         # PyInstaller-Konfiguration
-├── build_exe_v0_3_0.bat      # Build-Skript
+├── build_exe_v0_4_0.bat      # Build-Skript
 ├── about.json                # Optional: Kontaktdaten überschreiben
 ├── logo_to_base64.py         # Hilfsskript: Logo in Quellcode einbetten
 ├── LICENSE                   # GNU GPL v3
@@ -138,7 +140,7 @@ python imapsync_gui.py
 
 **Build the EXE:**
 ```
-build_exe_v0_3_0.bat
+build_exe_v0_4_0.bat
 ```
 The script installs PyInstaller automatically if needed and produces `dist\IMAPSync_GUI.exe`.
 
@@ -147,8 +149,10 @@ The script installs PyInstaller automatically if needed and produces `dist\IMAPS
 ```
 imapsync-gui/
 ├── imapsync_gui.py          # Main application
+├── lxb_optik.py             # User interface: colours, header/footer, tabs (self-contained)
+├── imapsync_gui.ico         # Program icon for the EXE
 ├── IMAPSync_GUI.spec         # PyInstaller configuration
-├── build_exe_v0_3_0.bat      # Build script
+├── build_exe_v0_4_0.bat      # Build script
 ├── about.json                # Optional: override contact details without rebuild
 ├── logo_to_base64.py         # Helper: embed a new logo into the source code
 ├── LICENSE                   # GNU GPL v3
